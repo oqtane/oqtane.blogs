@@ -302,7 +302,7 @@ else
                     }
                 }
 
-                if (PageState.QueryString.ContainsKey("comment") && PageState.QueryString.ContainsKey("created"))
+                if (UrlParameters.ContainsKey("id") && int.TryParse(UrlParameters["id"], out _) && PageState.QueryString.ContainsKey("comment") && int.TryParse(PageState.QueryString["comment"], out _) && PageState.QueryString.ContainsKey("created"))
                 {
                     var blogComment = await BlogCommentService.GetBlogCommentAsync(int.Parse(PageState.QueryString["comment"]), int.Parse(UrlParameters["id"]), ModuleState.ModuleId);
                     if (blogComment != null && blogComment.CreatedOn.ToString("yyyyMMddHHmmssfff") == PageState.QueryString["created"])
@@ -351,11 +351,11 @@ else
                 _blog = null;
                 if (!string.IsNullOrEmpty(PageState.UrlParameters))
                 {
-                    if (UrlParameters.ContainsKey("id"))
+                    if (UrlParameters.ContainsKey("id") && int.TryParse(UrlParameters["id"], out _))
                     {
                         _blog = await BlogService.GetBlogAsync(int.Parse(UrlParameters["id"]), ModuleState.ModuleId);
                     }
-                    else if (UrlParameters.ContainsKey("slug"))
+                    if (_blog == null && UrlParameters.ContainsKey("slug"))
                     {
                         _blog = await BlogService.GetBlogBySlugAsync(UrlParameters["slug"], ModuleState.ModuleId);
                     }
@@ -388,7 +388,7 @@ else
                         var comments = _blogComments.Count();
                         _commentTitle = comments.ToString() + " " + ((comments == 1) ? Localizer["Comment"] : Localizer["Comments"]);
 
-                        if (_commentName == "" && PageState.QueryString.ContainsKey("comment"))
+                        if (_commentName == "" && PageState.QueryString.ContainsKey("comment") && int.TryParse(PageState.QueryString["comment"], out _))
                         {
                             var blogComment = await BlogCommentService.GetBlogCommentAsync(int.Parse(PageState.QueryString["comment"]), int.Parse(UrlParameters["id"]), ModuleState.ModuleId);
                             if (blogComment != null)
@@ -616,7 +616,7 @@ else
               (DateTime.UtcNow - timestamp2).TotalSeconds >= _mintime && (DateTime.UtcNow - timestamp2).TotalSeconds <= _maxtime)
             {
                 var blogComment = new BlogComment { BlogId = _blog.BlogId, Name = _commentName, Email = _commentEmail, Comment = _commentComment, PagePath = PageState.Page.Path };
-                if (PageState.QueryString.ContainsKey("comment"))
+                if (PageState.QueryString.ContainsKey("comment") && int.TryParse(PageState.QueryString["comment"], out _))
                 {
                     blogComment.BlogCommentId = int.Parse(PageState.QueryString["comment"]);
                     blogComment.CreatedOn = DateTime.Parse(_commentCreatedOn);

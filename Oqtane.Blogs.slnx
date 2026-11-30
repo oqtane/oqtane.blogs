@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="../Oqtane.Framework/Oqtane.Server/Oqtane.Server.csproj" />
+  <Project Path="Client\Oqtane.Blogs.Client.csproj" />
+  <Project Path="Server\Oqtane.Blogs.Server.csproj" />
+  <Project Path="Shared\Oqtane.Blogs.Shared.csproj" />
+  <Project Path="Package\Oqtane.Blogs.Package.csproj" />
+</Solution>
+
