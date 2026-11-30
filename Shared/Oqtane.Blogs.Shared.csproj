@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>    
-    <Version>6.2.0</Version>
+    <TargetFramework>net10.0</TargetFramework>    
+    <Version>10.0.0</Version>
     <Product>Oqtane.Blogs</Product>
     <Authors>Shaun Walker</Authors>
     <Company>.NET Foundation</Company>
@@ -11,12 +11,8 @@
     <AssemblyName>Oqtane.Blogs.Shared.Oqtane</AssemblyName>
   </PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="System.ComponentModel.Annotations" Version="5.0.0" />
-  </ItemGroup>
-
 	<ItemGroup>
-		<PackageReference Include="Oqtane.Shared" Version="6.2.0" />
+		<PackageReference Include="Oqtane.Shared" Version="10.3.2" />
 	</ItemGroup>
 	
 </Project>
