@@ -17,7 +17,7 @@
     <summary></summary>
 	  <packageTypes>
 		  <packageType name="Dependency" />
-		  <packageType name="Oqtane.Framework" version="10.3.2" />
+		  <packageType name="Oqtane.Framework" version="10.3.3" />
 	  </packageTypes>
   </metadata>
   <files>
