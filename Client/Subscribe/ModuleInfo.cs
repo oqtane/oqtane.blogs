@@ -9,7 +9,7 @@ namespace Oqtane.Blogs.Subscribe
         {
             Name = "Blog Subscription",
             Description = "Blog Subscription Form",
-            Version = "10.0.1",
+            Version = "10.0.2",
             PackageName = "Oqtane.Blogs"
         };
     }
