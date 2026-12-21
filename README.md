@@ -1,8 +1,6 @@
 # Latest Release
 
-[6.2.0](https://github.com/oqtane/oqtane.blogs/releases/tag/v6.2.0) was released on Sep 18, 2025.
-
-**Please Note** this module must be used with Oqtane 6.2.0 or higher as it now uses a Nuget package with a standard nuspec and static asset approach
+[10.0.2](https://github.com/oqtane/oqtane.blogs/releases/tag/v10.0.2) was released on Dec 21, 2026.
 
 # Blog Module
 
