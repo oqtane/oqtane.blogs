@@ -1,19 +1,20 @@
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using System.Collections.Generic;
-using Oqtane.Shared;
-using Oqtane.Enums;
-using Oqtane.Infrastructure;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Oqtane.Blogs.Models;
 using Oqtane.Blogs.Repository;
-using Microsoft.AspNetCore.Http;
-using Oqtane.Controllers;
-using Oqtane.Repository;
-using Oqtane.Models;
 using Oqtane.Blogs.Shared;
+using Oqtane.Controllers;
+using Oqtane.Enums;
 using Oqtane.Extensions;
-using System.Linq;
+using Oqtane.Infrastructure;
+using Oqtane.Models;
+using Oqtane.Repository;
+using Oqtane.Security;
+using Oqtane.Shared;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 
 namespace Oqtane.Blogs.Controllers
@@ -22,14 +23,16 @@ namespace Oqtane.Blogs.Controllers
     public class BlogController : ModuleControllerBase
     {
         private readonly IBlogRepository _blogRepository;
-        private readonly ISiteRepository _siteRepository;
+        private readonly IUserPermissions _userPermissions;
+		private readonly ISiteRepository _siteRepository;
         private readonly ISettingRepository _settingRepository;
         private readonly IBlogSubscriberRepository _blogSubscriberRepository;
         private readonly INotificationRepository _notificationRepository;
 
-        public BlogController(IBlogRepository blogRepository, ISiteRepository siteRepository, ISettingRepository settingRepository, IBlogSubscriberRepository blogSubscriberRepository, INotificationRepository notificationRepository, ILogManager logger, IHttpContextAccessor accessor) : base(logger,accessor)
+        public BlogController(IBlogRepository blogRepository, IUserPermissions userPermissions, ISiteRepository siteRepository, ISettingRepository settingRepository, IBlogSubscriberRepository blogSubscriberRepository, INotificationRepository notificationRepository, ILogManager logger, IHttpContextAccessor accessor) : base(logger,accessor)
         {
             _blogRepository = blogRepository;
+            _userPermissions = userPermissions;
             _siteRepository = siteRepository;
             _settingRepository = settingRepository;
             _blogSubscriberRepository = blogSubscriberRepository;
@@ -41,9 +44,18 @@ namespace Oqtane.Blogs.Controllers
         [Authorize(Policy = "ViewModule")]
         public IEnumerable<Blog> Get(string moduleid, [FromQuery] BlogSearch searchQuery)
         {
-            if (int.Parse(moduleid) == _authEntityId[EntityNames.Module])
+			if (int.TryParse(moduleid, out int moduleId) && moduleId == _authEntityId[EntityNames.Module])
             {
-                return _blogRepository.GetBlogs(int.Parse(moduleid), searchQuery);
+				var blogs = _blogRepository.GetBlogs(moduleId, searchQuery);
+				if (!_userPermissions.IsAuthorized(User, HttpContext.GetAlias().SiteId, EntityNames.Module, _authEntityId[EntityNames.Module], PermissionNames.Edit))
+				{
+					blogs = blogs.Where(item => item.PublishedBlogContent != null);
+					foreach (var blog in blogs)
+					{
+						blog.BlogContentList.RemoveAll(item => !item.IsPublished);
+					}
+				}
+				return blogs;
             }
             else
             {
@@ -56,12 +68,26 @@ namespace Oqtane.Blogs.Controllers
         [Authorize(Policy = "ViewModule")]
         public Blog Get(int id)
         {
-            Blog Blog = _blogRepository.GetBlog(id);
-            if (Blog != null && Blog.ModuleId != _authEntityId[EntityNames.Module])
+			var blog = _blogRepository.GetBlog(id);
+            if (blog != null && blog.ModuleId != _authEntityId[EntityNames.Module])
             {
-                Blog = null;
+                blog = null;
             }
-            return Blog;
+            if (blog != null)
+            {
+                if (!_userPermissions.IsAuthorized(User, HttpContext.GetAlias().SiteId, EntityNames.Module, _authEntityId[EntityNames.Module], PermissionNames.Edit))
+                {
+                    if (blog.PublishedBlogContent == null)
+                    {
+                        blog = null;
+                    }
+                    else
+                    {
+						blog.BlogContentList.RemoveAll(item => !item.IsPublished);
+					}
+				}
+			}
+            return blog;
         }
 
         // GET api/<controller>/hello-world
@@ -74,7 +100,21 @@ namespace Oqtane.Blogs.Controllers
             {
                 blog = null;
             }
-            return blog;
+			if (blog != null)
+			{
+				if (!_userPermissions.IsAuthorized(User, HttpContext.GetAlias().SiteId, EntityNames.Module, _authEntityId[EntityNames.Module], PermissionNames.Edit))
+				{
+					if (blog.PublishedBlogContent == null)
+					{
+						blog = null;
+					}
+					else
+					{
+						blog.BlogContentList.RemoveAll(item => !item.IsPublished);
+					}
+				}
+			}
+			return blog;
         }
 
         // POST api/<controller>
@@ -148,7 +188,6 @@ namespace Oqtane.Blogs.Controllers
                     var parameters = Utilities.AddUrlParameters(blog.BlogId, Common.FormatSlug(blog.Title));
                     var url = rooturl + Utilities.NavigateUrl(alias.Path, pagepath, parameters);
 
-                    // this will likely need to be asynchronous in the future as it may timeout
                     foreach (var subscriber in _blogSubscriberRepository.GetBlogSubscribers(blog.ModuleId))
                     {
                         if (subscriber.IsVerified)
